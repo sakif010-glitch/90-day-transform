@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A dumbbell in mint on the app's dark background; drawn inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#7EE0B5"
+        android:pathData="M30,41h6a2,2 0,0 1,2 2v22a2,2 0,0 1,-2 2h-6a2,2 0,0 1,-2 -2V43a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#7EE0B5"
+        android:pathData="M72,41h6a2,2 0,0 1,2 2v22a2,2 0,0 1,-2 2h-6a2,2 0,0 1,-2 -2V43a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#7EE0B5"
+        android:pathData="M23,46h5v16h-5a2,2 0,0 1,-2 -2V48a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#7EE0B5"
+        android:pathData="M80,46h5a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2h-5z" />
+    <path android:fillColor="#7EE0B5"
+        android:pathData="M38,51h32v6h-32z" />
+</vector>

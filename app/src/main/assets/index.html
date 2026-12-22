@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>90 Day Transform</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101820;
+  color: #f4f7fa;
+}
+header {
+  padding: 24px 18px;
+  background: #172733;
+  text-align: center;
+}
+header h1 { margin: 0 0 8px; color: #7ee0b5; }
+header p { margin: 0; color: #bdcbd5; }
+main { max-width: 850px; margin: auto; padding: 18px; }
+.card {
+  background: #1b2b38;
+  border: 1px solid #304653;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+h2 { color: #7ee0b5; margin-top: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-head h2 { margin: 0; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.stat {
+  background: #263b49;
+  border-radius: 10px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.stat strong { display: block; font-size: 20px; }
+.stat .small { display: block; font-size: 12px; white-space: nowrap; margin-top: 2px; }
+.exercise {
+  background: #263b49;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
+}
+.exercise label { display: flex; gap: 10px; align-items: center; }
+.exercise input { width: 19px; height: 19px; flex: none; }
+.small { color: #bdcbd5; font-size: 13px; }
+.warning {
+  background: #49352a;
+  border-left: 4px solid #ffb36b;
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.warning ul { margin: 8px 0 0; padding-left: 20px; }
+button {
+  background: #7ee0b5;
+  color: #10221b;
+  border: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+button.secondary { background: #304653; color: white; }
+button.link { background: none; color: #7ee0b5; padding: 8px 4px; }
+input[type="number"], input[type="text"] {
+  background: #263b49;
+  color: white;
+  border: 1px solid #526977;
+  padding: 10px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+}
+form .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+form label { display: block; font-size: 13px; color: #bdcbd5; margin: 12px 0 6px; }
+form .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.error { color: #ffb36b; font-size: 13px; min-height: 1em; margin: 10px 0 0; }
+[hidden] { display: none !important; }
+.progress {
+  height: 12px;
+  background: #304653;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.progress div {
+  height: 100%;
+  width: 0;
+  background: #7ee0b5;
+  transition: width .3s;
+}
+.exercise-visual {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+.person {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.head {
+  position: absolute;
+  left: 42px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f1c49b;
+}
+.body-shape {
+  position: absolute;
+  left: 39px;
+  top: 23px;
+  width: 25px;
+  height: 40px;
+  border-radius: 10px;
+  background: #7ee0b5;
+}
+.arm, .leg {
+  position: absolute;
+  height: 8px;
+  background: #f1c49b;
+  border-radius: 8px;
+  transform-origin: left center;
+}
+.arm { width: 38px; left: 57px; top: 30px; }
+.leg { width: 38px; left: 50px; top: 60px; }
+@keyframes lift {
+  0%,100% { transform: rotate(15deg); }
+  50% { transform: rotate(-35deg); }
+}
+.arm { animation: lift 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .arm { animation: none; } }
+.history { list-style: none; padding: 0; margin: 12px 0 0; }
+.history li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #304653; font-size: 14px; }
+footer { text-align: center; color: #9aabb6; padding: 20px; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>90 Day Transform</h1>
+  <p>Your beginner-friendly fitness journey</p>
+</header>
+
+<main>
+  <section class="card" id="profileCard">
+    <div class="card-head">
+      <h2 id="profileTitle">Your Profile</h2>
+      <button class="link" id="editProfileBtn" type="button" hidden>Edit</button>
+    </div>
+
+    <div id="profileView" hidden>
+      <div class="stats">
+        <div class="stat"><strong id="statAge">–</strong><span class="small">Age</span></div>
+        <div class="stat"><strong id="statWeight">–</strong><span class="small" id="statWeightLabel">Weight</span></div>
+        <div class="stat"><strong id="statHeight">–</strong><span class="small" id="statHeightLabel">Height</span></div>
+      </div>
+      <p class="small" id="goalText"></p>
+    </div>
+
+    <form id="profileForm" novalidate>
+      <p class="small" id="profileIntro">Set up your profile to start. Everything you enter stays on this phone.</p>
+      <div class="row">
+        <div><label for="pAge">Age</label><input type="number" id="pAge" inputmode="numeric" min="13" max="100" placeholder="30"></div>
+        <div><label for="pWeight">Weight (kg)</label><input type="number" id="pWeight" inputmode="decimal" min="20" max="400" step="0.1" placeholder="85"></div>
+        <div><label for="pHeight">Height (cm)</label><input type="number" id="pHeight" inputmode="numeric" min="100" max="250" placeholder="175"></div>
+      </div>
+      <label for="pGoal">Your goal (optional)</label>
+      <input type="text" id="pGoal" maxlength="120" placeholder="e.g. Get fitter and lose weight">
+      <p class="error" id="profileError"></p>
+      <div class="actions">
+        <button type="submit">Save profile</button>
+        <button type="button" class="secondary" id="cancelProfileBtn" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Safety First</h2>
+    <div class="warning">
+      This app gives general exercise guidance and is not medical advice.
+      Check with a doctor or physiotherapist before starting, especially if you have
+      an injury, joint pain, a heart condition or any other health concern.
+      <ul>
+        <li>Start light and focus on good form.</li>
+        <li>Stop if you feel pain, dizziness, chest discomfort or shortness of breath.</li>
+        <li>Avoid movements that cause pain in an injured joint until it has been assessed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Today's Workout</h2>
+    <p id="dayLabel">Day 1 – Upper Body</p>
+    <div id="workout"></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <p id="progressText" class="small">0% completed</p>
+    <button type="button" id="completeDayBtn">Complete today's session</button>
+  </section>
+
+  <section class="card">
+    <h2>90-Day Challenge</h2>
+    <p id="dayCount">Day 1 of 90</p>
+    <label for="weightInput" class="small">Log your current weight</label>
+    <input type="number" id="weightInput" inputmode="decimal" placeholder="Enter current weight (kg)" min="20" max="400" step="0.1" style="margin-top:6px">
+    <br><br>
+    <button type="button" id="saveWeightBtn">Save weight</button>
+    <p id="weightMessage" class="small"></p>
+    <ul class="history" id="weightHistory"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Weekly Routine</h2>
+    <p><strong>Monday:</strong> Upper body – chest, back and arms</p>
+    <p><strong>Tuesday:</strong> Recovery and comfortable walking</p>
+    <p><strong>Wednesday:</strong> Upper body and gentle core</p>
+    <p><strong>Thursday:</strong> Rest</p>
+    <p><strong>Friday:</strong> Upper body and optional easy cardio</p>
+    <p><strong>Saturday:</strong> Optional comfortable walking</p>
+    <p><strong>Sunday:</strong> Rest and recovery</p>
+    <p class="small">The plan is upper-body focused so it suits beginners and people easing back in. Add lower-body training once you're comfortable, and after any injury has been checked.</p>
+  </section>
+</main>
+
+<footer>
+  90 Day Transform · Consistency over perfection<br>
+  Your data stays on this device. Nothing is uploaded or shared.
+</footer>
+
+<script>
+{
+const workouts = [
+  {
+    name: "Upper Body – Day 1",
+    exercises: [
+      ["Chest Press Machine", "2 sets × 10 reps"],
+      ["Lat Pulldown", "2 sets × 10 reps"],
+      ["Seated Chest-Supported Row", "2 sets × 10 reps"],
+      ["Seated Shoulder Press", "2 sets × 10 reps"],
+      ["Biceps Curl", "2 sets × 12 reps"],
+      ["Triceps Pushdown", "2 sets × 12 reps"]
+    ]
+  },
+  {
+    name: "Recovery Day",
+    exercises: [
+      ["Comfortable level walking (optional)", "5–10 minutes, only if pain-free"],
+      ["Gentle upper-body mobility", "5 minutes"],
+      ["Rest and hydration", "As needed"]
+    ]
+  },
+  {
+    name: "Upper Body – Day 2",
+    exercises: [
+      ["Lat Pulldown", "2 sets × 10 reps"],
+      ["Chest Press Machine", "2 sets × 10 reps"],
+      ["Seated Cable Row", "2 sets × 10 reps"],
+      ["Lateral Raise (light)", "2 sets × 10 reps"],
+      ["Biceps Curl", "2 sets × 12 reps"],
+      ["Triceps Pushdown", "2 sets × 12 reps"]
+    ]
+  }
+];
+
+const $ = id => document.getElementById(id);
+
+// Storage that never throws (some WebViews can refuse access).
+const store = {
+  get(k, fallback) {
+    try { const v = localStorage.getItem(k); return v === null ? fallback : v; }
+    catch (e) { return fallback; }
+  },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  json(k, fallback) {
+    try { return JSON.parse(store.get(k, null)) ?? fallback; } catch (e) { return fallback; }
+  }
+};
+
+let completed = store.json("completedDays", {});
+let currentDay = Number(store.get("currentDay", 1)) || 1;
+
+/* ---------- Profile ---------- */
+
+function getProfile() { return store.json("profile", null); }
+
+function latestWeight(profile) {
+  const history = store.json("weightHistory", []);
+  return history.length ? history[history.length - 1].weight : profile.weight;
+}
+
+function formatHeight(cm) {
+  const totalIn = Math.round(cm / 2.54);
+  return `${Math.floor(totalIn / 12)}′${totalIn % 12}″`;
+}
+
+function renderProfile() {
+  const p = getProfile();
+  const hasProfile = !!p;
+  $("profileView").hidden = !hasProfile;
+  $("editProfileBtn").hidden = !hasProfile;
+  $("profileForm").hidden = hasProfile;
+  $("profileTitle").textContent = hasProfile ? "Your Profile" : "Set Up Your Profile";
+  if (!hasProfile) return;
+
+  const now = latestWeight(p);
+  $("statAge").textContent = p.age;
+  $("statWeight").textContent = `${now} kg`;
+  const diff = Math.round((now - p.weight) * 10) / 10;
+  $("statWeightLabel").textContent =
+    diff === 0 ? "Weight" : `Weight ${diff > 0 ? "+" : "−"}${Math.abs(diff)}`;
+  $("statHeight").textContent = `${p.height} cm`;
+  $("statHeightLabel").textContent = `Height ${formatHeight(p.height)}`;
+  $("goalText").textContent = p.goal ? `Goal: ${p.goal}` : "";
+}
+
+function openProfileForm() {
+  const p = getProfile();
+  $("pAge").value = p ? p.age : "";
+  $("pWeight").value = p ? p.weight : "";
+  $("pHeight").value = p ? p.height : "";
+  $("pGoal").value = p ? (p.goal || "") : "";
+  $("profileError").textContent = "";
+  $("profileIntro").hidden = !!p;
+  $("cancelProfileBtn").hidden = !p;
+  $("profileView").hidden = true;
+  $("editProfileBtn").hidden = true;
+  $("profileForm").hidden = false;
+  $("pAge").focus();
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const age = Number($("pAge").value);
+  const weight = Number($("pWeight").value);
+  const height = Number($("pHeight").value);
+  const goal = $("pGoal").value.trim().slice(0, 120);
+
+  if (!age || age < 13 || age > 100) return showProfileError("Please enter an age between 13 and 100.");
+  if (!weight || weight < 20 || weight > 400) return showProfileError("Please enter a weight between 20 and 400 kg.");
+  if (!height || height < 100 || height > 250) return showProfileError("Please enter a height between 100 and 250 cm.");
+
+  store.set("profile", JSON.stringify({ age, weight, height, goal }));
+  renderProfile();
+}
+
+function showProfileError(msg) { $("profileError").textContent = msg; }
+
+/* ---------- Workout ---------- */
+
+function renderWorkout() {
+  const type = (currentDay - 1) % 7;
+  let workout;
+
+  if (type === 0) workout = workouts[0];
+  else if (type === 2) workout = workouts[2];
+  else if (type === 4) workout = workouts[0];
+  else workout = workouts[1];
+
+  $("dayLabel").textContent = `Day ${currentDay} – ${workout.name}`;
+
+  const container = $("workout");
+  container.innerHTML = "";
+
+  workout.exercises.forEach((exercise, index) => {
+    const key = `${currentDay}-${index}`;
+    const checked = store.get(key, "false") === "true";
+
+    const item = document.createElement("div");
+    item.className = "exercise";
+    item.innerHTML = `
+      <label>
+        <input type="checkbox" ${checked ? "checked" : ""} data-key="${key}">
+        <span><strong>${exercise[0]}</strong><br>
+        <span class="small">${exercise[1]}</span></span>
+      </label>
+      <div class="exercise-visual">
+        <div class="person">
+          <div class="head"></div>
+          <div class="body-shape"></div>
+          <div class="arm"></div>
+          <div class="leg"></div>
+        </div>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+
+  updateProgress();
+  $("dayCount").textContent = `Day ${currentDay} of 90`;
+  $("completeDayBtn").textContent =
+    completed[90] && currentDay === 90 ? "Challenge complete!" : "Complete today's session";
+}
+
+function updateProgress() {
+  const checks = document.querySelectorAll('#workout input[type="checkbox"]');
+  const done = [...checks].filter(c => c.checked).length;
+  const percent = checks.length ? Math.round(done / checks.length * 100) : 0;
+  $("progressBar").style.width = percent + "%";
+  $("progressText").textContent = `${percent}% completed (${done}/${checks.length})`;
+}
+
+function completeDay() {
+  completed[currentDay] = true;
+  store.set("completedDays", JSON.stringify(completed));
+
+  if (currentDay < 90) currentDay++;
+  store.set("currentDay", currentDay);
+  renderWorkout();
+  window.scrollTo({ top: $("dayLabel").offsetTop - 80, behavior: "smooth" });
+}
+
+/* ---------- Weight log ---------- */
+
+function renderHistory() {
+  const history = store.json("weightHistory", []);
+  const list = $("weightHistory");
+  list.innerHTML = "";
+  history.slice(-5).reverse().forEach(entry => {
+    const li = document.createElement("li");
+    const d = document.createElement("span");
+    const w = document.createElement("strong");
+    d.textContent = entry.date;
+    w.textContent = `${entry.weight} kg`;
+    li.append(d, w);
+    list.appendChild(li);
+  });
+}
+
+function saveWeight() {
+  const weight = Number($("weightInput").value);
+  if (!weight || weight < 20 || weight > 400) {
+    $("weightMessage").textContent = "Please enter a weight between 20 and 400 kg.";
+    return;
+  }
+
+  const history = store.json("weightHistory", []);
+  history.push({ date: new Date().toLocaleDateString(), weight });
+  store.set("weightHistory", JSON.stringify(history));
+
+  $("weightMessage").textContent = `Saved: ${weight} kg`;
+  $("weightInput").value = "";
+  renderHistory();
+  renderProfile();
+}
+
+/* ---------- Wire up ---------- */
+
+$("profileForm").addEventListener("submit", saveProfile);
+$("editProfileBtn").addEventListener("click", openProfileForm);
+$("cancelProfileBtn").addEventListener("click", renderProfile);
+$("completeDayBtn").addEventListener("click", completeDay);
+$("saveWeightBtn").addEventListener("click", saveWeight);
+$("workout").addEventListener("change", e => {
+  const key = e.target.dataset && e.target.dataset.key;
+  if (!key) return;
+  store.set(key, e.target.checked);
+  updateProgress();
+});
+
+renderProfile();
+renderWorkout();
+renderHistory();
+}
+</script>
+</body>
+</html>

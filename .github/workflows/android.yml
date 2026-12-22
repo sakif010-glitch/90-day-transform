@@ -1,1 +1,50 @@
+name: Build app
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build test APK (for installing on your own phone)
+        run: |
+          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
+          echo "Building in: $(pwd)"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+
+      - name: Build signed App Bundle for Google Play
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_STOREPASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYPASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > upload-key.jks
+          ANDROID_STOREFILE=upload-key.jks ./gradlew --no-daemon bundleRelease
+          rm -f upload-key.jks
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        with:
+          name: google-play-bundle
+          path: "**/app/build/outputs/bundle/release/app-release.aab"

@@ -21,15 +21,16 @@ jobs:
 
       - name: Build test APK (for installing on your own phone)
         run: |
+          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
+          echo "Building in: $(pwd)"
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: test-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
 
-      # Runs only after you add the four signing secrets (see README, "Signing key").
       - name: Build signed App Bundle for Google Play
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
@@ -37,12 +38,13 @@ jobs:
           ANDROID_KEYALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEYPASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > upload-key.jks
           ANDROID_STOREFILE=upload-key.jks ./gradlew --no-daemon bundleRelease
           rm -f upload-key.jks
 
       - uses: actions/upload-artifact@v4
-        if: ${{ hashFiles('app/build/outputs/bundle/release/app-release.aab') != '' }}
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
         with:
           name: google-play-bundle
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: "**/app/build/outputs/bundle/release/app-release.aab"

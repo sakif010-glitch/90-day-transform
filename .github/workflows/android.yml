@@ -17,7 +17,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu machines already include the Android SDK.
+      - name: Show Android SDK location
+        run: echo "ANDROID_HOME=$ANDROID_HOME"
 
       - name: Build test APK (for installing on your own phone)
         run: |

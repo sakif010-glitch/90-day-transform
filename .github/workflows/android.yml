@@ -17,6 +17,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Keeps downloaded libraries between builds, so later builds download almost nothing.
+      - uses: gradle/actions/setup-gradle@v4
+
       # GitHub's Ubuntu machines already include the Android SDK.
       - name: Show Android SDK location
         run: echo "ANDROID_HOME=$ANDROID_HOME"
@@ -26,7 +29,13 @@ jobs:
           cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
           echo "Building in: $(pwd)"
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          # Retry up to 3 times if a download server is temporarily busy.
+          for i in 1 2 3; do
+            ./gradlew --no-daemon assembleDebug && break
+            if [ "$i" = 3 ]; then exit 1; fi
+            echo "Build attempt $i failed, retrying in 60 seconds..."
+            sleep 60
+          done
 
       - uses: actions/upload-artifact@v4
         with:
@@ -42,7 +51,12 @@ jobs:
         run: |
           cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > upload-key.jks
-          ANDROID_STOREFILE=upload-key.jks ./gradlew --no-daemon bundleRelease
+          for i in 1 2 3; do
+            ANDROID_STOREFILE=upload-key.jks ./gradlew --no-daemon bundleRelease && break
+            if [ "$i" = 3 ]; then rm -f upload-key.jks; exit 1; fi
+            echo "Build attempt $i failed, retrying in 60 seconds..."
+            sleep 60
+          done
           rm -f upload-key.jks
 
       - uses: actions/upload-artifact@v4
